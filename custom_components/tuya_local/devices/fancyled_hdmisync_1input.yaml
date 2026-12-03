@@ -1,4 +1,4 @@
-name: HDMI sync backlight (single input)
+name: FancyLEDs 1 HDMI sync box
 products:
   - id: knxyr5g6qrpjqszj
     manufacturer: Fancy LEDs
@@ -66,7 +66,7 @@ entities:
           - value: hs
             hidden: true
   - entity: switch
-    name: Scene mode CEC
+    name: Scene Mode CEC
     category: config
     dps:
       - id: 109
@@ -117,9 +117,26 @@ entities:
             value: Medium
           - dps_val: high
             value: High
+  # Content aspect ratio. Probed live: only AUTO/FULL/WIDE are accepted
+  # (lowercase/case variants bounce back to AUTO).
+  - entity: select
+    name: Content aspect ratio
+    category: config
+    icon: "mdi:aspect-ratio"
+    dps:
+      - id: 117
+        type: string
+        name: option
+        mapping:
+          - dps_val: AUTO
+            value: Auto
+          - dps_val: FULL
+            value: Full
+          - dps_val: WIDE
+            value: Wide
   # Wireless Sync Channel. Only CH1/CH2/CH3 are valid (CH4 is rejected).
   - entity: select
-    name: Wireless sync channel
+    name: Wireless Sync Channel
     category: config
     icon: "mdi:access-point"
     dps:
@@ -136,7 +153,7 @@ entities:
   # Ambient Backlight. Three-state in the app: Off / Always / Mixed.
   # The wire value for the app's "Always" state is "On".
   - entity: select
-    name: Ambient backlight
+    name: Ambient Backlight
     category: config
     icon: "mdi:wall-sconce-flat"
     dps:
@@ -151,6 +168,64 @@ entities:
             value: "Always"
           - dps_val: "Mixed"
             value: "Mixed"
+  # Backlight mode: groups the DP25 scene values by what they do.
+  # Movie/Leisure/Gaming (80/81/82) are the HDMI-reactive modes - they
+  # track the video signal, tuned by the Degree-of-diffusion slider (DP108).
+  # Animations (86-96) and single colour (97) are static, not HDMI-reactive.
+  # Music (98-9D) is mic-driven; White (88) is the colour-temp mode.
+  # Picking a mode writes DP25 with that mode's default sub-variant.
+  - entity: select
+    name: Backlight mode
+    icon: "mdi:lightbulb-group"
+    category: config
+    dps:
+      - id: 25
+        type: string
+        name: option
+        mapping:
+          - dps_val: "80000000000000000000000000000000"
+            value: HDMI sync
+          - dps_val: "81000000000000000000000000000000"
+            value: HDMI sync
+          - dps_val: "82000000000000000000000000000000"
+            value: HDMI sync
+          - dps_val: "86000000000000000000000000000000"
+            value: Animation
+          - dps_val: "87000000000000000000000000000000"
+            value: Animation
+          - dps_val: "89000000000000000000000000000000"
+            value: Animation
+          - dps_val: "90000000000000000000000000000000"
+            value: Animation
+          - dps_val: "91000000000000000000000000000000"
+            value: Animation
+          - dps_val: "92000000000000000000000000000000"
+            value: Animation
+          - dps_val: "93000000000000000000000000000000"
+            value: Animation
+          - dps_val: "94000000000000000000000000000000"
+            value: Animation
+          - dps_val: "95000000000000000000000000000000"
+            value: Animation
+          - dps_val: "96000000000000000000000000000000"
+            value: Animation
+          - dps_val: "97000000000000000000000000000000"
+            value: Single color
+          - dps_val: "98000000000000000000000000000000"
+            value: Music
+          - dps_val: "99000000000000000000000000000000"
+            value: Music
+          - dps_val: "9A000000000000000000000000000000"
+            value: Music
+          - dps_val: "9B000000000000000000000000000000"
+            value: Music
+          - dps_val: "9C000000000000000000000000000000"
+            value: Music
+          - dps_val: "9D000000000000000000000000000000"
+            value: Music
+          - dps_val: "88000000000000000000000000000000"
+            value: White
+  # Scene: the sub-variant within the current backlight mode.
   - entity: select
     translation_key: scene
     category: config
@@ -159,45 +234,48 @@ entities:
         type: string
         name: option
         mapping:
-          # Movie/Leisure/Gaming (8000/8100/8200) are just shortcuts to the
-          # Degree-of-diffusion slider (DP108), so they are intentionally
-          # omitted here. The sync diffusion is controlled directly by DP108.
-          - dps_val: "98000000000000000000000000000000"
-            value: Music - Classic
-          - dps_val: "99000000000000000000000000000000"
-            value: Music - Pop
-          - dps_val: "9A000000000000000000000000000000"
-            value: Music - Rock
-          - dps_val: "9B000000000000000000000000000000"
-            value: Music - Absolute
-          - dps_val: "9C000000000000000000000000000000"
-            value: Music - Electror
-          - dps_val: "9D000000000000000000000000000000"
-            value: Music - Ambient
+          - dps_val: "80000000000000000000000000000000"
+            value: Movie
+          - dps_val: "81000000000000000000000000000000"
+            value: Leisure
+          - dps_val: "82000000000000000000000000000000"
+            value: Gaming
           - dps_val: "86000000000000000000000000000000"
-            value: Scene - Rainbow
+            value: Rainbow
           - dps_val: "87000000000000000000000000000000"
-            value: Scene - Fire
-          - dps_val: "88000000000000000000000000000000"
-            value: reading
+            value: Fire
           - dps_val: "89000000000000000000000000000000"
-            value: Scene - Firework
+            value: Firework
           - dps_val: "90000000000000000000000000000000"
-            value: Scene (Color) - Star
+            value: Star
           - dps_val: "91000000000000000000000000000000"
-            value: Scene (Color) - Drip
+            value: Drip
           - dps_val: "92000000000000000000000000000000"
-            value: Scene (Color) - Practice
+            value: Practice
           - dps_val: "93000000000000000000000000000000"
-            value: Scene (Color) - Flow
+            value: Flow
           - dps_val: "94000000000000000000000000000000"
-            value: Scene (Color) - Ball
+            value: Ball
           - dps_val: "95000000000000000000000000000000"
-            value: Scene (Color) - Swing
+            value: Swing
           - dps_val: "96000000000000000000000000000000"
-            value: Scene (Color) - Breath
+            value: Breath
           - dps_val: "97000000000000000000000000000000"
-            value: Scene (Color) - Pure
+            value: Pure
+          - dps_val: "98000000000000000000000000000000"
+            value: Classic
+          - dps_val: "99000000000000000000000000000000"
+            value: Pop
+          - dps_val: "9A000000000000000000000000000000"
+            value: Rock
+          - dps_val: "9B000000000000000000000000000000"
+            value: Absolute
+          - dps_val: "9C000000000000000000000000000000"
+            value: Electror
+          - dps_val: "9D000000000000000000000000000000"
+            value: Ambient
+          - dps_val: "88000000000000000000000000000000"
+            value: White
   - entity: number
     name: HDR level
     category: config
